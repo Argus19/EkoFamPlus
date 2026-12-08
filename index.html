@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Погода в промзоне</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+           background: var(--bg); color: var(--text); display: flex; justify-content: center;
+           align-items: center; min-height: 100vh; padding: 16px; box-sizing: border-box; }
+    .card { background: var(--card); border-radius: 20px; padding: 28px 24px; width: 100%;
+            max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); text-align: center; }
+    .title { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 16px; }
+    .temp { font-size: 64px; font-weight: 700; line-height: 1; margin: 10px 0; color: var(--accent); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+    .box { background: rgba(15, 23, 42, 0.5); padding: 14px; border-radius: 14px; }
+    .box-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .box-val { font-size: 20px; font-weight: 600; }
+    .footer { margin-top: 22px; font-size: 12px; color: var(--muted); }
+    .status { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">Метеопост • Промзона</div>
+    <div class="temp" id="temp">--°</div>
+    <div class="grid">
+      <div class="box">
+        <div class="box-label">Влажность</div>
+        <div class="box-val" id="hum">--%</div>
+      </div>
+      <div class="box">
+        <div class="box-label">Точка росы</div>
+        <div class="box-val" id="dew">--°</div>
+      </div>
+    </div>
+    <div class="footer">
+      <span class="status" id="dot"></span>
+      <span id="updated">Загрузка данных...</span>
+    </div>
+  </div>
+
+  <script>
+    async function loadWeather() {
+      try {
+        // Добавляем timestamp (?t=...), чтобы браузер телефона не брал старый кэш
+        const res = await fetch('data.json?t=' + Date.now());
+        if (!res.ok) throw new Error('Нет данных');
+        const data = await res.json();
+
+        const t = parseFloat(data.temp);
+        const h = parseFloat(data.hum);
+        
+        document.getElementById('temp').textContent = (t > 0 ? '+' : '') + t.toFixed(1) + '°';
+        document.getElementById('hum').textContent = Math.round(h) + '%';
+
+        // Расчет точки росы по формуле Магнуса
+        const a = 17.27, b = 237.7;
+        const alpha = ((a * t) / (b + t)) + Math.log(h / 100.0);
+        const dew = (b * alpha) / (a - alpha);
+        document.getElementById('dew').textContent = (dew > 0 ? '+' : '') + dew.toFixed(1) + '°';
+
+        document.getElementById('updated').textContent = 'Обновлено: ' + data.time;
+        document.getElementById('dot').style.background = '#22c55e';
+      } catch (e) {
+        document.getElementById('updated').textContent = 'Ожидание данных с датчика...';
+        document.getElementById('dot').style.background = '#ef4444';
+      }
+    }
+    loadWeather();
+    setInterval(loadWeather, 60000); // Автообновление страницы раз в минуту
+  </script>
+</body>
+</html>
