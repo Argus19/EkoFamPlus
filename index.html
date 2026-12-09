@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Погода в промзоне</title>
+	<link rel="icon" type="image/x-icon" href="favicon.ico">
+      <link rel="apple-touch-icon" href="favicon.ico">
+
   <style>
     :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -19,6 +22,8 @@
     .box-val { font-size: 20px; font-weight: 600; }
     .footer { margin-top: 22px; font-size: 12px; color: var(--muted); }
     .status { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 6px; }
+.bottom-img { width: 100%; height: auto; border-radius: 14px; margin-top: 20px; display: block; }
+
   </style>
 </head>
 <body>
@@ -39,6 +44,8 @@
       <span class="status" id="dot"></span>
       <span id="updated">Загрузка данных...</span>
     </div>
+<img src="banner.png" alt="Фото" class="bottom-img">
+
   </div>
 
   <script>
